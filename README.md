@@ -1,6 +1,6 @@
 # PUSH-SWAP
 
-A Go implementation of the classic 42 School **Push-Swap** project. This project challenges you to sort data on a stack, using a limited set of instructions, and aiming for the lowest possible number of actions. It features two core programs: `push-swap` (the brain/algorithm) and `checker` (the validator).
+This project challenges you to sort data on a stack, using a limited set of instructions, and aiming for the lowest possible number of actions. It features two core programs: `push-swap` (the brain/algorithm) and `checker` (the validator).
 
 ---
 
