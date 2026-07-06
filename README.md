@@ -41,7 +41,7 @@ Clone the repository and build the executables using the following commands:
 
 ```bash
 # Clone the repository
-git clone [https://github.com/yourusername/push-swap.git](https://github.com/yourusername/push-swap.git)
+git clone https://learn.zone01kisumu.ke/git/tabdalla/PUSH-SWAP.git
 cd push-swap
 
 # Build the binaries
