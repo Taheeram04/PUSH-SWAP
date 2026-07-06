@@ -31,7 +31,7 @@ The goal is simple: sort a stack of integers in ascending order using two stacks
 
 ---
 
-## 🚀Getting Started
+## Getting Started
 
 ### Prerequisites
 * Go (1.18 or higher recommended)
@@ -52,7 +52,7 @@ go build -o checker cmd/checker/main.go
 
 ---
 
-## 💻 Usage Examples
+## Usage Examples
 
 ### 1. Running `push-swap`
 
