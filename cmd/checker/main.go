@@ -5,47 +5,66 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"push-swap/internal/parser"
+	"push-swap/internal/stack"
 )
 
 func main() {
-	// 1. Parse command-line arguments to build your initial Stack A
 	args := os.Args[1:]
 	if len(args) == 0 {
 		return
 	}
-	
-	// TODO: Validate arguments and fill Stack A just like in push-swap
 
-	// 2. Read instructions from standard input (stdin)
-	scanner := bufio.NewScanner(os.Stdin)
-	for scanner.Scan() {
-		operation := strings.TrimSpace(scanner.Text())
-		if operation == "" {
-			continue
-		}
-
-		// 3. TODO: Execute the operation on your stacks
-		// Example:
-		// switch operation {
-		// case "sa":  executeSa()
-		// case "pb":  executePb()
-		// ...
-		// default: 
-		//     fmt.Fprintln(os.Stderr, "Error")
-		//     os.Exit(1)
-		// }
-		fmt.Println("Received operation:", operation)
-	}
-
-	if err := scanner.Err(); err != nil {
-		fmt.Fprintln(os.Stderr, "Error reading input:", err)
+	// 1. Validate and Parse Input
+	nums, err := parser.ParseAndValidate(args)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Error")
 		os.Exit(1)
 	}
 
-	// 4. TODO: Check if Stack A is sorted and Stack B is empty
-	// if isSorted && stackBIsEmpty {
-	//     fmt.Println("OK")
-	// } else {
-	//     fmt.Println("KO")
-	// }
+	a := stack.Stack(nums)
+	b := stack.Stack{}
+
+	// 2. Read instructions from Stdin
+	scanner := bufio.NewScanner(os.Stdin)
+	for scanner.Scan() {
+		op := strings.TrimSpace(scanner.Text())
+		if op == "" {
+			continue
+		}
+
+		// 3. Execute instruction or throw error if invalid
+		switch op {
+		case "sa":  a.Swap()
+		case "sb":  b.Swap()
+		case "ss":  a.Swap(); b.Swap()
+		case "pa":  b.PushTo(&a)
+		case "pb":  a.PushTo(&b)
+		case "ra":  a.Rotate()
+		case "rb":  b.Rotate()
+		case "rr":  a.Rotate(); b.Rotate()
+		case "rra": a.ReverseRotate()
+		case "rrb": b.ReverseRotate()
+		case "rrr": a.ReverseRotate(); b.ReverseRotate()
+		default:
+			fmt.Fprintln(os.Stderr, "Error")
+			os.Exit(1)
+		}
+	}
+
+	// 4. Verify stack is sorted and B is empty
+	if isSorted(&a) && len(b) == 0 {
+		fmt.Println("OK")
+	} else {
+		fmt.Println("KO")
+	}
+}
+
+func isSorted(s *stack.Stack) bool {
+	for i := 0; i < len(*s)-1; i++ {
+		if (*s)[i] > (*s)[i+1] {
+			return false
+		}
+	}
+	return true
 }

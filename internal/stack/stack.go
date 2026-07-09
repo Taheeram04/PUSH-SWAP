@@ -1,7 +1,5 @@
 package stack
 
-import "fmt"
-
 // Stack represents our push-swap integer stack
 type Stack []int
 

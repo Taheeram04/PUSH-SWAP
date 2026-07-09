@@ -3,21 +3,28 @@ package main
 import (
 	"fmt"
 	"os"
+	"push-swap/internal/parser"
+	"push-swap/internal/sorter"
+	"push-swap/internal/stack"
 )
 
 func main() {
-	// 1. Get command-line arguments (excluding the program name)
 	args := os.Args[1:]
-
-	// 2. Check if any arguments were passed
 	if len(args) == 0 {
 		return
 	}
 
-	// 3. TODO: Parse and validate arguments (check for duplicates, non-integers, overflows)
-	fmt.Println("Arguments received:", args)
+	// 1. Validate and Parse Input
+	nums, err := parser.ParseAndValidate(args)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Error")
+		os.Exit(1)
+	}
 
-	// 4. TODO: Initialize your stacks (Stack A and Stack B)
-	
-	// 5. TODO: Run your sorting algorithm
+	// 2. Initialize Stacks
+	a := stack.Stack(nums)
+	b := stack.Stack{}
+
+	// 3. Sort and print instructions
+	sorter.Sort(&a, &b)
 }
