@@ -4,9 +4,9 @@ import (
 	"bufio"
 	"fmt"
 	"os"
-	"strings"
 	"push-swap/internal/parser"
 	"push-swap/internal/stack"
+	"strings"
 )
 
 func main() {
@@ -35,17 +35,31 @@ func main() {
 
 		// 3. Execute instruction or throw error if invalid
 		switch op {
-		case "sa":  a.Swap()
-		case "sb":  b.Swap()
-		case "ss":  a.Swap(); b.Swap()
-		case "pa":  b.PushTo(&a)
-		case "pb":  a.PushTo(&b)
-		case "ra":  a.Rotate()
-		case "rb":  b.Rotate()
-		case "rr":  a.Rotate(); b.Rotate()
-		case "rra": a.ReverseRotate()
-		case "rrb": b.ReverseRotate()
-		case "rrr": a.ReverseRotate(); b.ReverseRotate()
+		case "sa":
+			a.Swap()
+		case "sb":
+			b.Swap()
+		case "ss":
+			a.Swap()
+			b.Swap()
+		case "pa":
+			b.PushTo(&a)
+		case "pb":
+			a.PushTo(&b)
+		case "ra":
+			a.Rotate()
+		case "rb":
+			b.Rotate()
+		case "rr":
+			a.Rotate()
+			b.Rotate()
+		case "rra":
+			a.ReverseRotate()
+		case "rrb":
+			b.ReverseRotate()
+		case "rrr":
+			a.ReverseRotate()
+			b.ReverseRotate()
 		default:
 			fmt.Fprintln(os.Stderr, "Error")
 			os.Exit(1)
