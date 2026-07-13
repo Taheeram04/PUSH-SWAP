@@ -1,15 +1,15 @@
 # PUSH-SWAP
 
-This project challenges you to sort data on a stack, using a limited set of instructions, and aiming for the lowest possible number of actions. It features two core programs: `push-swap` (the brain/algorithm) and `checker` (the validator).
+This project challenges you to sort data on a stack, using a limited set of instructions, and aiming for the lowest possible number of actions. It features two core programs: `push-swap` (the brain/algorithm- basically the one that does the sorting) and `checker` (the validator-confirms if the sorting was done).
 
 ---
 
 ## Project Overview
 
-The goal is simple: sort a stack of integers in ascending order using two stacks (`a` and `b`) and a restricted set of stack operations. 
+The goal is simple- be able to sort a stack of integers in ascending order using two stacks: stack a and b. This looks like you have stack a that contains the int values received and an empty stack b which helps in sorting by following a set of intstructions. The program should display the smallest list of instructions possible.
 
-1. **`push-swap`**: Receives a list of integers, calculates the shortest sequence of instructions to sort them, and prints the instructions to `stdout`.
-2. **`checker`**: Receives a list of integers and reads stack instructions from `stdin`. It executes those instructions and prints `OK` if the stack gets correctly sorted and stack `b` is empty, or `KO` otherwise.
+1. `push-swap`: Receives a list of integers, calculates the shortest sequence of instructions to sort them, and prints the instructions to `stdout`.
+2. `checker`: Receives a list of integers and reads stack instructions from `stdin`. It executes those instructions and prints `OK` if the stack gets correctly sorted and stack `b` is empty, or `KO` otherwise.
 
 ---
 
