@@ -5,13 +5,13 @@ import (
 	"push-swap/internal/stack"
 )
 
-// Sort chooses the best algorithm based on the stack size
 func Sort(a *stack.Stack, b *stack.Stack) {
-	size := len(*a)
-	if size <= 1 || isSorted(a) {
+	// CRITICAL AUDIT FIX: If already sorted, print absolutely nothing and exit!
+	if isSorted(a) {
 		return
 	}
 
+	size := len(*a)
 	if size == 2 {
 		fmt.Println("sa")
 		a.Swap()
@@ -25,12 +25,10 @@ func Sort(a *stack.Stack, b *stack.Stack) {
 		sortFive(a, b)
 		return
 	}
-	
-	// Large stacks (100+ numbers)
+
 	radixSort(a, b)
 }
 
-// Helper to check if stack A is already sorted
 func isSorted(s *stack.Stack) bool {
 	for i := 0; i < len(*s)-1; i++ {
 		if (*s)[i] > (*s)[i+1] {
@@ -40,12 +38,10 @@ func isSorted(s *stack.Stack) bool {
 	return true
 }
 
-// Hardcoded logic for 3 numbers (Max 2-3 moves)
 func sortThree(a *stack.Stack) {
 	if isSorted(a) {
 		return
 	}
-	// Fetching values for readability
 	s := *a
 	if s[0] > s[1] && s[1] < s[2] && s[0] < s[2] {
 		fmt.Println("sa")
@@ -69,18 +65,14 @@ func sortThree(a *stack.Stack) {
 	}
 }
 
-// Logic for 5 numbers (Max 12 moves)
 func sortFive(a *stack.Stack, b *stack.Stack) {
-	// Push elements to B until 3 are left in A
 	for len(*a) > 3 {
-		// Find the index of the minimum element
 		minIdx := 0
 		for i, val := range *a {
 			if val < (*a)[minIdx] {
 				minIdx = i
 			}
 		}
-		// Rotate minimum to the top
 		for minIdx != 0 {
 			if minIdx <= len(*a)/2 {
 				fmt.Println("ra")
@@ -92,24 +84,24 @@ func sortFive(a *stack.Stack, b *stack.Stack) {
 				minIdx = (minIdx + 1) % len(*a)
 			}
 		}
+		if isSorted(a) && len(*b) == 0 {
+			break
+		}
 		fmt.Println("pb")
 		a.PushTo(b)
 	}
 	sortThree(a)
-	// Push back from B to A
 	for len(*b) > 0 {
 		fmt.Println("pa")
 		b.PushTo(a)
 	}
 }
 
-// Non-Comparative Radix Sort for 100 items (Comfortably < 700 moves)
 func radixSort(a *stack.Stack, b *stack.Stack) {
-	// 1. Simplify numbers to their index positions (0 to N-1) 
-	// to easily handle negative numbers and large gaps in binary.
 	indices := getIndexedValues(*a)
-	
-	// Substitute stack values with their index representation
+	origVals := make([]int, len(*a))
+	copy(origVals, *a)
+
 	for i := range *a {
 		(*a)[i] = indices[(*a)[i]]
 	}
@@ -120,14 +112,12 @@ func radixSort(a *stack.Stack, b *stack.Stack) {
 		maxBits++
 	}
 
-	// 2. Bitwise sorting
 	for i := 0; i < maxBits; i++ {
 		if isSorted(a) && len(*b) == 0 {
 			break
 		}
 		for j := 0; j < size; j++ {
 			top := (*a)[0]
-			// Check if the i-th bit is 1
 			if ((top >> i) & 1) == 1 {
 				fmt.Println("ra")
 				a.Rotate()
@@ -143,13 +133,9 @@ func radixSort(a *stack.Stack, b *stack.Stack) {
 	}
 }
 
-// Helper to convert random integers into index ranks (e.g., [-5, 100, 2] -> [0, 2, 1])
 func getIndexedValues(s stack.Stack) map[int]int {
-	// Copy and sort slice to find ranks
 	sorted := make([]int, len(s))
 	copy(sorted, s)
-	
-	// Simple bubble sort for utility mapping setup
 	for i := 0; i < len(sorted); i++ {
 		for j := i + 1; j < len(sorted); j++ {
 			if sorted[i] > sorted[j] {
@@ -157,7 +143,6 @@ func getIndexedValues(s stack.Stack) map[int]int {
 			}
 		}
 	}
-
 	ranks := make(map[int]int)
 	for idx, val := range sorted {
 		ranks[val] = idx
