@@ -1,5 +1,7 @@
 package stack
 
+import "fmt"
+
 // Stack represents our push-swap integer stack
 type Stack []int
 
@@ -45,7 +47,7 @@ last := (*s)[lastIdx]
 *s = append([]int{last}, (*s)[:lastIdx]...)
 }
 
-// Combined Operations 
+// --- Combined Operations ---
 
 // PushTo moves the top element from this stack to another stack (pa / pb)
 func (from *Stack) PushTo(to *Stack) {
