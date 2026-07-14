@@ -32,10 +32,11 @@ func isSorted(s *stack.Stack) bool {
 
 // 3-element sort optimization (max 2 moves)
 func sortThree(a *stack.Stack) {
-	if len(*a) < 2 {
+	n := len(*a)
+	if n <= 1 {
 		return
 	}
-	if len(*a) == 2 {
+	if n == 2 {
 		if (*a)[0] > (*a)[1] {
 			fmt.Println("sa")
 			a.Swap()
@@ -43,29 +44,23 @@ func sortThree(a *stack.Stack) {
 		return
 	}
 
-	first := (*a)[0]
-	second := (*a)[1]
-	third := (*a)[2]
-
-	if first > second && second < third && first < third {
-		fmt.Println("sa")
-		a.Swap()
-	} else if first > second && second > third {
-		fmt.Println("sa")
-		a.Swap()
-		fmt.Println("rra")
-		a.ReverseRotate()
-	} else if first > second && second < third && first > third {
-		fmt.Println("ra")
-		a.Rotate()
-	} else if first < second && second > third && first < third {
-		fmt.Println("sa")
-		a.Swap()
-		fmt.Println("ra")
-		a.Rotate()
-	} else if first < second && second > third && first > third {
-		fmt.Println("rra")
-		a.ReverseRotate()
+	// For 3 elements, use a simple approach
+	// Find the smallest and move it to the front
+	for (*a)[0] > (*a)[1] || (*a)[1] > (*a)[2] {
+		if (*a)[0] > (*a)[1] {
+			fmt.Println("sa")
+			a.Swap()
+		}
+		if (*a)[1] > (*a)[2] {
+			fmt.Println("rra")
+			a.ReverseRotate()
+			if !((*a)[0] < (*a)[1] && (*a)[1] < (*a)[2]) {
+				fmt.Println("sa")
+				a.Swap()
+				fmt.Println("ra")
+				a.Rotate()
+			}
+		}
 	}
 }
 
