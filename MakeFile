@@ -1,0 +1,44 @@
+# Name of the output binaries
+TARGET_PS = push-swap
+TARGET_CH = checker
+
+# Source entrypoints
+SRC_PS = cmd/push-swap/main.go
+SRC_CH = cmd/checker/main.go
+
+# Go compiler commands
+GO = go
+GOFLAGS = -ldflags="-s -w"
+
+# Default rule compiles both targets
+all: $(TARGET_PS) $(TARGET_CH)
+
+# Compile push-swap binary
+$(TARGET_PS): $(SRC_PS)
+	@echo "Compiling $(TARGET_PS)..."
+	@$(GO) build $(GOFLAGS) -o $(TARGET_PS) $(SRC_PS)
+
+# Compile checker binary
+$(TARGET_CH): $(SRC_CH)
+	@echo "Compiling $(TARGET_CH)..."
+	@$(GO) build $(GOFLAGS) -o $(TARGET_CH) $(SRC_CH)
+
+# Clean up binaries and temporary files
+clean:
+	@echo " Cleaning up binaries..."
+	@rm -f $(TARGET_PS) $(TARGET_CH)
+
+# Rebuild everything from scratch
+re: clean all
+
+# Run Go formatter on the entire project
+fmt:
+	@echo "Formatting source code..."
+	@$(GO) fmt ./...
+
+# Run go mod tidy to clean up dependencies
+tidy:
+	@echo "Tidying up module requirements..."
+	@$(GO) mod tidy
+
+.PHONY: all clean re fmt tidy
