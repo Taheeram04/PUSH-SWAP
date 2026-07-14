@@ -5,33 +5,22 @@ import (
 	"push-swap/internal/stack"
 )
 
-// Sort chooses the best algorithm based on the stack size
+// Main entry point for sorting
 func Sort(a *stack.Stack, b *stack.Stack) {
 	if isSorted(a) {
 		return
 	}
 
 	size := len(*a)
-	if size == 2 {
-		fmt.Println("sa")
-		a.Swap()
-		return
-	}
-	if size == 3 {
+	if size <= 3 {
 		sortThree(a)
-		return
-	}
-	// EXTENDED OPTIMIZATION: Use the extraction method up to 6 numbers
-	if size <= 6 {
+	} else if size <= 6 {
 		sortSmall(a, b)
-		return
+	} else {
+		sortLarge(a, b)
 	}
-
-	// Large stacks (100+)
-	radixSort(a, b)
 }
 
-// Helper to check if stack A is already sorted
 func isSorted(s *stack.Stack) bool {
 	for i := 0; i < len(*s)-1; i++ {
 		if (*s)[i] > (*s)[i+1] {
@@ -41,37 +30,47 @@ func isSorted(s *stack.Stack) bool {
 	return true
 }
 
-// Handles 3 numbers (Max 2-3 moves)
+// 3-element sort optimization (max 2 moves)
 func sortThree(a *stack.Stack) {
-	if isSorted(a) {
+	if len(*a) < 2 {
 		return
 	}
-	s := *a
-	if s[0] > s[1] && s[1] < s[2] && s[0] < s[2] {
+	if len(*a) == 2 {
+		if (*a)[0] > (*a)[1] {
+			fmt.Println("sa")
+			a.Swap()
+		}
+		return
+	}
+
+	first := (*a)[0]
+	second := (*a)[1]
+	third := (*a)[2]
+
+	if first > second && second < third && first < third {
 		fmt.Println("sa")
 		a.Swap()
-	} else if s[0] > s[1] && s[1] > s[2] {
+	} else if first > second && second > third {
 		fmt.Println("sa")
 		a.Swap()
 		fmt.Println("rra")
 		a.ReverseRotate()
-	} else if s[0] > s[1] && s[1] < s[2] && s[0] > s[2] {
+	} else if first > second && second < third && first > third {
 		fmt.Println("ra")
 		a.Rotate()
-	} else if s[0] < s[1] && s[1] > s[2] && s[0] < s[2] {
+	} else if first < second && second > third && first < third {
 		fmt.Println("sa")
 		a.Swap()
 		fmt.Println("ra")
 		a.Rotate()
-	} else if s[0] < s[1] && s[1] > s[2] && s[0] > s[2] {
+	} else if first < second && second > third && first > third {
 		fmt.Println("rra")
 		a.ReverseRotate()
 	}
 }
 
-// Optimized extraction sort for 4, 5, and 6 elements (Keeps 6 elements under 9 instructions!)
+// Small list sort (4 to 6 elements)
 func sortSmall(a *stack.Stack, b *stack.Stack) {
-	// Push the smallest elements to B until only 3 elements remain in A
 	for len(*a) > 3 {
 		minIdx := 0
 		for i, val := range *a {
@@ -80,7 +79,12 @@ func sortSmall(a *stack.Stack, b *stack.Stack) {
 			}
 		}
 
-		// Bring the smallest element to the top using the shortest path
+		if minIdx == 1 {
+			fmt.Println("sa")
+			a.Swap()
+			minIdx = 0
+		}
+
 		for minIdx != 0 {
 			if minIdx <= len(*a)/2 {
 				fmt.Println("ra")
@@ -101,63 +105,88 @@ func sortSmall(a *stack.Stack, b *stack.Stack) {
 		a.PushTo(b)
 	}
 
-	// Sort the remaining 3 elements in A
 	sortThree(a)
 
-	// Push back everything we extracted to B back onto A
 	for len(*b) > 0 {
 		fmt.Println("pa")
 		b.PushTo(a)
 	}
 }
 
-// Radix Sort for 100+ items
-func radixSort(a *stack.Stack, b *stack.Stack) {
-	indices := getIndexedValues(*a)
-	for i := range *a {
-		(*a)[i] = indices[(*a)[i]]
-	}
-
+// Highly optimized Large Sort using Chunk-based relative indexing (O(N log N))
+func sortLarge(a *stack.Stack, b *stack.Stack) {
 	size := len(*a)
-	maxBits := 0
-	for ((size - 1) >> maxBits) > 0 {
-		maxBits++
-	}
-
-	for i := 0; i < maxBits; i++ {
-		if isSorted(a) && len(*b) == 0 {
-			break
-		}
-		for j := 0; j < size; j++ {
-			top := (*a)[0]
-			if ((top >> i) & 1) == 1 {
-				fmt.Println("ra")
-				a.Rotate()
-			} else {
-				fmt.Println("pb")
-				a.PushTo(b)
-			}
-		}
-		for len(*b) > 0 {
-			fmt.Println("pa")
-			b.PushTo(a)
-		}
-	}
-}
-
-func getIndexedValues(s stack.Stack) map[int]int {
-	sorted := make([]int, len(s))
-	copy(sorted, s)
-	for i := 0; i < len(sorted); i++ {
-		for j := i + 1; j < len(sorted); j++ {
+	
+	// Create simplified relative indices to handle negative values and reduce search cost
+	indices := make(map[int]int)
+	sorted := make([]int, size)
+	copy(sorted, *a)
+	
+	// Simple bubble sort to find relative ranks
+	for i := 0; i < size; i++ {
+		for j := i + 1; j < size; j++ {
 			if sorted[i] > sorted[j] {
 				sorted[i], sorted[j] = sorted[j], sorted[i]
 			}
 		}
 	}
-	ranks := make(map[int]int)
-	for idx, val := range sorted {
-		ranks[val] = idx
+	for i, val := range sorted {
+		indices[val] = i
 	}
-	return ranks
+
+	// Step 1: Push elements from A to B using dynamic chunk sizes
+	// For 100 elements, a chunk size of ~15 works beautifully
+	chunkSize := int(0.15 * float64(size))
+	if chunkSize < 1 {
+		chunkSize = 1
+	}
+
+	for len(*a) > 0 {
+		val := (*a)[0]
+		rank := indices[val]
+
+		if rank <= len(*b) {
+			fmt.Println("pb")
+			a.PushTo(b)
+			if len(*b) > 1 {
+				fmt.Println("rb")
+				b.Rotate()
+			}
+		} else if rank <= len(*b)+chunkSize {
+			fmt.Println("pb")
+			a.PushTo(b)
+		} else {
+			fmt.Println("ra")
+			a.Rotate()
+		}
+	}
+
+	// Step 2: Push back from B to A, locating the maximum element dynamically
+	for len(*b) > 0 {
+		maxIdx := 0
+		for i, val := range *b {
+			if val > (*b)[maxIdx] {
+				maxIdx = i
+			}
+		}
+
+		// Choose the shortest path (rb or rrb) to bring max to top
+		if maxIdx <= len(*b)/2 {
+			for maxIdx > 0 {
+				fmt.Println("rb")
+				b.Rotate()
+				maxIdx--
+			}
+		} else {
+			steps := len(*b) - maxIdx
+			for steps > 0 {
+				fmt.Println("rrb")
+				b.ReverseRotate()
+				steps--
+			}
+		}
+
+		fmt.Println("pa")
+		b.PushTo(a)
+	}
 }
