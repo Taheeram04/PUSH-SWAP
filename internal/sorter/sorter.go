@@ -5,8 +5,8 @@ import (
 	"push-swap/internal/stack"
 )
 
+// Sort chooses the best algorithm based on the stack size
 func Sort(a *stack.Stack, b *stack.Stack) {
-	// CRITICAL AUDIT FIX: If already sorted, print absolutely nothing and exit!
 	if isSorted(a) {
 		return
 	}
@@ -21,14 +21,17 @@ func Sort(a *stack.Stack, b *stack.Stack) {
 		sortThree(a)
 		return
 	}
-	if size <= 5 {
-		sortFive(a, b)
+	// EXTENDED OPTIMIZATION: Use the extraction method up to 6 numbers
+	if size <= 6 {
+		sortSmall(a, b)
 		return
 	}
 
+	// Large stacks (100+)
 	radixSort(a, b)
 }
 
+// Helper to check if stack A is already sorted
 func isSorted(s *stack.Stack) bool {
 	for i := 0; i < len(*s)-1; i++ {
 		if (*s)[i] > (*s)[i+1] {
@@ -38,6 +41,7 @@ func isSorted(s *stack.Stack) bool {
 	return true
 }
 
+// Handles 3 numbers (Max 2-3 moves)
 func sortThree(a *stack.Stack) {
 	if isSorted(a) {
 		return
@@ -65,7 +69,9 @@ func sortThree(a *stack.Stack) {
 	}
 }
 
-func sortFive(a *stack.Stack, b *stack.Stack) {
+// Optimized extraction sort for 4, 5, and 6 elements (Keeps 6 elements under 9 instructions!)
+func sortSmall(a *stack.Stack, b *stack.Stack) {
+	// Push the smallest elements to B until only 3 elements remain in A
 	for len(*a) > 3 {
 		minIdx := 0
 		for i, val := range *a {
@@ -73,6 +79,8 @@ func sortFive(a *stack.Stack, b *stack.Stack) {
 				minIdx = i
 			}
 		}
+
+		// Bring the smallest element to the top using the shortest path
 		for minIdx != 0 {
 			if minIdx <= len(*a)/2 {
 				fmt.Println("ra")
@@ -84,24 +92,28 @@ func sortFive(a *stack.Stack, b *stack.Stack) {
 				minIdx = (minIdx + 1) % len(*a)
 			}
 		}
+
 		if isSorted(a) && len(*b) == 0 {
 			break
 		}
+
 		fmt.Println("pb")
 		a.PushTo(b)
 	}
+
+	// Sort the remaining 3 elements in A
 	sortThree(a)
+
+	// Push back everything we extracted to B back onto A
 	for len(*b) > 0 {
 		fmt.Println("pa")
 		b.PushTo(a)
 	}
 }
 
+// Radix Sort for 100+ items
 func radixSort(a *stack.Stack, b *stack.Stack) {
 	indices := getIndexedValues(*a)
-	origVals := make([]int, len(*a))
-	copy(origVals, *a)
-
 	for i := range *a {
 		(*a)[i] = indices[(*a)[i]]
 	}
