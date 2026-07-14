@@ -1,7 +1,7 @@
 package main
 
 import (
-	"bytes"
+	"io"
 	"os"
 	"strings"
 	"testing"
@@ -26,21 +26,42 @@ func TestChecker(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			// Save originals
 			oldArgs, oldStdin, oldStdout, oldStderr := os.Args, os.Stdin, os.Stdout, os.Stderr
 			defer func() { os.Args, os.Stdin, os.Stdout, os.Stderr = oldArgs, oldStdin, oldStdout, oldStderr }()
 
+			// Setup args
 			os.Args = append([]string{"checker"}, tt.args...)
-			os.Stdin = bytes.NewBufferString(tt.in)
 
-			out, err := &bytes.Buffer{}, &bytes.Buffer{}
-			os.Stdout, os.Stderr = out, err
+			// Setup stdin pipe
+			r, w, _ := os.Pipe()
+			os.Stdin = r
+			w.Write([]byte(tt.in))
+			w.Close()
 
-			func() {
+			// Setup stdout/stderr pipes
+			outR, outW, _ := os.Pipe()
+			errR, errW, _ := os.Pipe()
+			os.Stdout = outW
+			os.Stderr = errW
+
+			// Run main
+			done := make(chan bool)
+			go func() {
 				defer func() { recover() }()
 				main()
+				done <- true
 			}()
+			<-done
 
-			if got := out.String() + err.String(); !strings.Contains(got, tt.want) {
+			// Close writers and read output
+			outW.Close()
+			errW.Close()
+			out, _ := io.ReadAll(outR)
+			err, _ := io.ReadAll(errR)
+			
+			got := string(out) + string(err)
+			if !strings.Contains(got, tt.want) {
 				t.Errorf("got %q, want %q", got, tt.want)
 			}
 		})
