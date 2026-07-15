@@ -1,11 +1,27 @@
 package main
 
 import (
-	"io"
-	"os"
+	"os/exec"
 	"strings"
 	"testing"
 )
+
+func TestMain(m *testing.M) {
+	if err := exec.Command("go", "build", "-o", "checker-test").Run(); err != nil {
+		panic(err)
+	}
+	m.Run()
+}
+
+func runChecker(stdin string, args ...string) (stdout, stderr string) {
+	cmd := exec.Command("./checker-test", args...)
+	cmd.Stdin = strings.NewReader(stdin)
+	var out, errOut strings.Builder
+	cmd.Stdout = &out
+	cmd.Stderr = &errOut
+	cmd.Run()
+	return out.String(), errOut.String()
+}
 
 func TestChecker(t *testing.T) {
 	tests := []struct {
@@ -26,42 +42,9 @@ func TestChecker(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Save originals
-			oldArgs, oldStdin, oldStdout, oldStderr := os.Args, os.Stdin, os.Stdout, os.Stderr
-			defer func() { os.Args, os.Stdin, os.Stdout, os.Stderr = oldArgs, oldStdin, oldStdout, oldStderr }()
-
-			// Setup args
-			os.Args = append([]string{"checker"}, tt.args...)
-
-			// Setup stdin pipe
-			r, w, _ := os.Pipe()
-			os.Stdin = r
-			w.Write([]byte(tt.in))
-			w.Close()
-
-			// Setup stdout/stderr pipes
-			outR, outW, _ := os.Pipe()
-			errR, errW, _ := os.Pipe()
-			os.Stdout = outW
-			os.Stderr = errW
-
-			// Run main
-			done := make(chan bool)
-			go func() {
-				defer func() { recover() }()
-				main()
-				done <- true
-			}()
-			<-done
-
-			// Close writers and read output
-			outW.Close()
-			errW.Close()
-			out, _ := io.ReadAll(outR)
-			err, _ := io.ReadAll(errR)
-			
-			got := string(out) + string(err)
-			if !strings.Contains(got, tt.want) {
+			out, errOut := runChecker(tt.in, tt.args...)
+			got := out + errOut
+			if got != tt.want {
 				t.Errorf("got %q, want %q", got, tt.want)
 			}
 		})

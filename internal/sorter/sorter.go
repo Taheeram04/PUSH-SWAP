@@ -111,12 +111,12 @@ func sortSmall(a *stack.Stack, b *stack.Stack) {
 // Highly optimized Large Sort using Chunk-based relative indexing (O(N log N))
 func sortLarge(a *stack.Stack, b *stack.Stack) {
 	size := len(*a)
-	
+
 	// Create simplified relative indices to handle negative values and reduce search cost
 	indices := make(map[int]int)
 	sorted := make([]int, size)
 	copy(sorted, *a)
-	
+
 	// Simple bubble sort to find relative ranks
 	for i := 0; i < size; i++ {
 		for j := i + 1; j < size; j++ {

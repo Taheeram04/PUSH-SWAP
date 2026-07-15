@@ -24,16 +24,16 @@ func runSorted(t *testing.T, a *stack.Stack, b *stack.Stack) {
 
 func TestSort(t *testing.T) {
 	tests := map[string][]int{
-		"empty":        {},
-		"single":       {1},
-		"already":      {1, 2, 3},
-		"reverse3":     {3, 2, 1},
-		"three_mixed":  {1, 3, 2},
-		"small4":       {4, 2, 1, 3},
-		"small6":       {6, 5, 4, 3, 2, 1},
-		"mixed":        {3, 2, 1, 4, 5},
-		"large":        {5, 1, 9, 3, 7, 4, 8, 2, 6},
-		"negatives":    {-3, 2, 0, 5, -1},
+		"empty":       {},
+		"single":      {1},
+		"already":     {1, 2, 3},
+		"reverse3":    {3, 2, 1},
+		"three_mixed": {1, 3, 2},
+		"small4":      {4, 2, 1, 3},
+		"small6":      {6, 5, 4, 3, 2, 1},
+		"mixed":       {3, 2, 1, 4, 5},
+		"large":       {5, 1, 9, 3, 7, 4, 8, 2, 6},
+		"negatives":   {-3, 2, 0, 5, -1},
 	}
 
 	for name, input := range tests {
